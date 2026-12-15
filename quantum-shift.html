@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUANTUM SHIFT: ภารกิจพิชิตโลกควอนตัม</title>
+<style>
+:root{--bg:#05040f;--panel:rgba(20,16,52,.82);--line:#4b3fa8;--cyan:#38e8ff;--purple:#b56bff;--pink:#ff4fd8;--green:#4dffa6;--red:#ff5470;--gold:#ffd45e;--text:#ecebff;--dim:#a7a4d6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 0,#1a1150,#05040f 65%) fixed;color:var(--text);font-family:Kanit,"Noto Sans Thai","Leelawadee UI",Thonburi,system-ui,sans-serif;min-height:100vh;line-height:1.6;overflow-x:hidden}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#fx{z-index:20}
+#app{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:12px 14px 60px}
+h1{font-family:Orbitron,"Segoe UI",system-ui,sans-serif;font-size:clamp(34px,10vw,76px);line-height:1.05;text-align:center;letter-spacing:3px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink),var(--cyan));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #7b4dff);animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300%}}
+h2{color:var(--cyan);text-shadow:0 0 12px #1aa;font-size:clamp(21px,5.5vw,30px);margin:6px 0 10px}
+h3{color:var(--purple);margin:10px 0 4px}
+.center{text-align:center}.dim{color:var(--dim);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 0 24px rgba(100,70,255,.25),inset 0 0 30px rgba(80,60,200,.12);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+button{font:inherit;color:var(--text);cursor:pointer;border:1px solid var(--cyan);background:linear-gradient(135deg,#1b2a7a,#4a1f8c);border-radius:12px;padding:10px 18px;min-height:44px;box-shadow:0 0 12px rgba(56,232,255,.3);transition:transform .15s,box-shadow .15s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 0 22px rgba(56,232,255,.75)}
+button:disabled{opacity:.55;cursor:default}
+button.big{display:block;width:min(320px,100%);margin:12px auto;font-size:20px;letter-spacing:2px}
+button.on{background:linear-gradient(135deg,#0b7c8f,#7b2bd0);border-color:#fff}
+button.small{padding:6px 12px;min-height:38px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:8px 0}
+.hud{display:grid;grid-template-columns:1fr auto;gap:6px 10px;position:sticky;top:0;z-index:5;background:rgba(8,6,28,.94);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px}
+.bar{height:11px;border-radius:9px;background:#24204a;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .5s}
+.bar.boss i{background:linear-gradient(90deg,var(--red),var(--pink))}
+.stats{display:flex;flex-wrap:wrap;gap:12px;grid-column:1/-1}
+canvas.sim{width:100%;display:block;background:#02020a;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+label{display:block;margin:8px 0 0;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--cyan);height:32px}
+.read{font-family:Consolas,Menlo,monospace;background:#0a0826;border-radius:10px;padding:8px 12px;border-left:3px solid var(--cyan);font-size:14px}
+.formula{font-size:22px;color:var(--gold);text-align:center;text-shadow:0 0 10px #a70;margin:8px 0}
+.mission{list-style:none}.mission li{padding:5px 0;border-bottom:1px dashed #3a3275}
+.mission li.done{color:var(--green)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#161245;border-color:var(--line)}
+.opt.ok{background:#0d5a3a;border-color:var(--green);opacity:1!important}
+.opt.no{background:#66162c;border-color:var(--red);opacity:1!important}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--purple);border-radius:20px;padding:1px 10px;color:var(--purple)}
+.explain{border-radius:12px;padding:12px;margin:10px 0;border:1px solid}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:#141040;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;width:100%}
+.card svg{width:90px;height:100px}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:11px;margin-top:8px}
+.map span{border-top:4px solid #332c6c;color:var(--dim)}
+.map span.done{border-color:var(--green);color:var(--green)}.map span.now{border-color:var(--cyan);color:var(--cyan)}
+.shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.hit{animation:hit .5s}@keyframes hit{30%{filter:brightness(3);transform:scale(.88)}}
+#boss{width:min(230px,60%);display:block;margin:0 auto;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{translate:0 -10px}}
+#boss .spin{transform-origin:100px 100px;animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.badge{font-size:clamp(24px,7vw,40px);color:var(--gold);text-shadow:0 0 22px var(--gold);font-weight:700}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#10103a;border:1px solid var(--green);border-radius:30px;padding:8px 20px;opacity:0;pointer-events:none;transition:opacity .3s;width:max-content;max-width:92%;text-align:center}
+#toast.show{opacity:1}
+table{width:100%;border-collapse:collapse}td{padding:7px;border-bottom:1px solid #332c6c}td:last-child{text-align:right;color:var(--cyan);font-weight:700}
+ul.t{padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main id="app"></main>
+<canvas id="fx"></canvas>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), app=$('#app');
+const h=6.626e-34, hEV=4.136e-15;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const high=()=>+store.get('qs_high')||0;
+
+/* ---------- เสียง (สังเคราะห์ด้วย Web Audio) ---------- */
+let ac=null, muted=store.get('qs_mute')==='1';
+function tone(f,d=.12,type='sine',vol=.08,delay=0,f2){
+  if(muted)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+    o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+const sfx={
+  click:()=>tone(520,.07,'triangle'),
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',.09,i*.07)),
+  no:()=>tone(220,.35,'sawtooth',.07,0,80),
+  mission:()=>[440,660,880].forEach((f,i)=>tone(f,.2,'triangle',.09,i*.09)),
+  hit:()=>tone(900,.3,'square',.07,0,100),
+  win:()=>[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.1,i*.14))
+};
+setInterval(()=>{if(!muted&&ac&&ac.state==='running'&&!document.hidden){const f=[110,146.8,164.8,196][Math.random()*4|0];tone(f,2.4,'sine',.02);tone(f*1.5,2.4,'sine',.012,.3)}},2600);
+
+/* ---------- พื้นหลังและเอฟเฟกต์ ---------- */
+const bg=$('#bg'),bx=bg.getContext('2d'),fx=$('#fx'),fxx=fx.getContext('2d');
+let W,H,stars=[],sparks=[];
+function resize(){W=bg.width=fx.width=innerWidth;H=bg.height=fx.height=innerHeight;
+  stars=Array.from({length:Math.min(120,W/8|0)},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(.5,2.2),vx:rnd(-.15,.15),vy:rnd(.05,.35),c:['#38e8ff','#b56bff','#fff','#ff4fd8'][Math.random()*4|0]}))}
+addEventListener('resize',resize);resize();
+let simLoop=null,bossTimer=null;
+function frame(t){
+  bx.clearRect(0,0,W,H);
+  for(let w=0;w<3;w++){bx.beginPath();for(let x=0;x<=W+10;x+=10){const y=H*(.55+w*.14)+Math.sin(x*.012+t*.001*(w+1))*22;x?bx.lineTo(x,y):bx.moveTo(x,y)}bx.strokeStyle=['#38e8ff22','#b56bff22','#ff4fd818'][w];bx.lineWidth=2;bx.stroke()}
+  for(const s of stars){s.x=(s.x+s.vx+W)%W;s.y=(s.y+s.vy)%H;bx.fillStyle=s.c;bx.globalAlpha=.7;bx.beginPath();bx.arc(s.x,s.y,s.r,0,7);bx.fill()}
+  bx.globalAlpha=1;
+  fxx.clearRect(0,0,W,H);
+  sparks=sparks.filter(p=>p.life>0);
+  for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.life-=.02;fxx.globalAlpha=Math.max(0,p.life);fxx.fillStyle=p.c;fxx.beginPath();fxx.arc(p.x,p.y,3,0,7);fxx.fill()}
+  fxx.globalAlpha=1;
+  if(simLoop)simLoop(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function burst(x=W/2,y=H/2,n=60,colors=['#38e8ff','#4dffa6','#ffd45e','#ff4fd8']){for(let i=0;i<n;i++){const a=rnd(0,7),v=rnd(1,7);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,c:colors[i%colors.length]})}}
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* ---------- ตัวละคร ---------- */
+const HEROES=[
+ {id:'nova',name:'NOVA',role:'นักบินผู้อึด',hp:130,hints:1,mult:1,c:'#38e8ff',desc:'HP 130 · ตัวช่วย 50:50 1 ครั้ง'},
+ {id:'lyra',name:'LYRA',role:'นักวิเคราะห์',hp:100,hints:3,mult:1,c:'#b56bff',desc:'HP 100 · ตัวช่วย 50:50 3 ครั้ง'},
+ {id:'zed',name:'ZED',role:'นักเสี่ยงควอนตัม',hp:80,hints:2,mult:1.25,c:'#ff4fd8',desc:'HP 80 · 50:50 2 ครั้ง · คะแนน ×1.25'}];
+const avatar=c=>`<svg viewBox="0 0 90 100" aria-hidden="true"><ellipse cx="45" cy="50" rx="42" ry="14" fill="none" stroke="${c}" opacity=".5" transform="rotate(-20 45 50)"/><path d="M20 98 Q22 62 45 62 Q68 62 70 98Z" fill="#252066" stroke="${c}" stroke-width="2"/><circle cx="45" cy="36" r="27" fill="#1a1650" stroke="${c}" stroke-width="3"/><rect x="26" y="27" width="38" height="19" rx="9" fill="${c}" opacity=".85"/><circle cx="36" cy="36" r="3" fill="#fff"/><circle cx="54" cy="36" r="3" fill="#fff"/><circle cx="45" cy="78" r="6" fill="${c}"/></svg>`;
+
+/* ---------- คลังคำถาม: [ด่าน, ประเภท, โจทย์, [ตัวเลือก: ข้อแรกคือคำตอบ], คำอธิบาย] ---------- */
+const K='ความรู้',C='คำนวณ',A='วิเคราะห์';
+const QB=[
+[1,K,'ปรากฏการณ์ใดแสดงสมบัติคลื่นของแสงได้ชัดเจน',['การแทรกสอดและการเลี้ยวเบน','ปรากฏการณ์โฟโตอิเล็กทริก','การที่พลังงานแสงมาเป็นก้อน','การถ่ายโอนโมเมนตัมให้อิเล็กตรอนทีละตัว'],'การแทรกสอดและการเลี้ยวเบนเกิดจากการรวมกันของคลื่นที่มีเฟสต่างกัน'],
+[1,C,'แสงความถี่ 5.0×10¹⁴ Hz ในสุญญากาศ (c = 3×10⁸ m/s) มีความยาวคลื่นเท่าใด',['600 nm','150 nm','500 nm','1,500 nm'],'λ = c/f = (3×10⁸)/(5×10¹⁴) = 6×10⁻⁷ m = 600 nm'],
+[1,C,'ช่องคู่ห่างกัน 0.25 mm ฉากห่าง 1.0 m ใช้แสง 500 nm ระยะระหว่างแถบสว่างที่อยู่ติดกันเป็นเท่าใด',['2.0 mm','0.2 mm','5.0 mm','1.25 mm'],'Δy = λL/d = (500×10⁻⁹)(1.0)/(0.25×10⁻³) = 2.0×10⁻³ m'],
+[1,A,'ถ้าเพิ่มระยะห่างระหว่างช่องคู่ (d) โดยค่าอื่นคงที่ ลวดลายบนฉากจะเป็นอย่างไร',['แถบสว่างเข้ามาชิดกันมากขึ้น','แถบสว่างห่างกันมากขึ้น','ระยะห่างแถบไม่เปลี่ยน','ความถี่แสงเพิ่มขึ้น'],'Δy = λL/d ระยะแถบแปรผกผันกับ d'],
+[1,A,'เปลี่ยนจากแสงสีน้ำเงินเป็นแสงสีแดงในการทดลองช่องคู่เดิม จะเกิดอะไรขึ้น',['ระยะระหว่างแถบกว้างขึ้น','ระยะระหว่างแถบแคบลง','แถบแทรกสอดหายไป','ระยะแถบเท่าเดิมแต่เปลี่ยนสี'],'แสงสีแดงมีความยาวคลื่นมากกว่า และ Δy แปรผันตรงกับ λ'],
+[1,K,'ตำแหน่งบนฉากที่ผลต่างทางเดินจากช่องทั้งสองเท่ากับ 2.5λ จะเห็นอะไร',['แถบมืด (แทรกสอดแบบหักล้าง)','แถบสว่าง (แทรกสอดแบบเสริม)','แถบสว่างกลาง','แสงสีใหม่'],'ผลต่างทางเดิน (n+½)λ ทำให้คลื่นมีเฟสตรงข้ามกัน จึงหักล้าง'],
+[1,A,'เมื่อปิดช่องหนึ่งของช่องคู่ ผลบนฉากคือข้อใด',['ริ้วแทรกสอดของสองช่องหายไป เหลือแถบกว้างจากการเลี้ยวเบนช่องเดียว','ริ้วเดิมยังอยู่แต่สว่างครึ่งหนึ่ง','ริ้วถี่ขึ้นสองเท่า','ฉากมืดสนิท'],'การแทรกสอดแบบช่องคู่ต้องมีทางที่เป็นไปได้ทั้งสองทางมารวมกัน'],
+[1,K,'เมื่อแสงเดินทางจากอากาศเข้าสู่น้ำ ปริมาณใดไม่เปลี่ยน',['ความถี่','ความเร็ว','ความยาวคลื่น','ทั้งความเร็วและความยาวคลื่น'],'ความถี่กำหนดโดยแหล่งกำเนิด ส่วนอัตราเร็วและความยาวคลื่นลดลงในน้ำ'],
+[2,K,'สมการ E = hf บอกอะไร',['พลังงานของโฟตอนแปรผันตรงกับความถี่','พลังงานของโฟตอนแปรผันตรงกับความเข้มแสง','พลังงานของโฟตอนแปรผันตรงกับความยาวคลื่น','แสงทุกสีมีโฟตอนพลังงานเท่ากัน'],'h เป็นค่าคงตัวของพลังค์ พลังงานต่อโฟตอนจึงขึ้นกับความถี่เท่านั้น'],
+[2,C,'โฟตอนความถี่ 6.0×10¹⁴ Hz มีพลังงานประมาณเท่าใด (h = 6.63×10⁻³⁴ J·s)',['4.0×10⁻¹⁹ J','1.1×10⁻⁴⁸ J','4.0×10⁻¹⁴ J','9.0×10⁻¹⁹ J'],'E = hf = (6.63×10⁻³⁴)(6.0×10¹⁴) ≈ 3.98×10⁻¹⁹ J'],
+[2,C,'โลหะมีฟังก์ชันงาน 2.3 eV ได้รับโฟตอนพลังงาน 3.5 eV พลังงานจลน์สูงสุดของโฟโตอิเล็กตรอนคือ',['1.2 eV','5.8 eV','3.5 eV','2.3 eV'],'Ek(max) = hf − W = 3.5 − 2.3 = 1.2 eV'],
+[2,A,'ฉายแสงความถี่สูงกว่าความถี่ขีดเริ่ม แล้วเพิ่มความเข้มเป็นสองเท่า โดยความถี่เท่าเดิม ผลคือ',['จำนวนอิเล็กตรอนต่อวินาทีเพิ่ม แต่ Ek สูงสุดเท่าเดิม','Ek สูงสุดเพิ่มสองเท่า','ความถี่ขีดเริ่มลดลง','ไม่มีสิ่งใดเปลี่ยน'],'ความเข้มมากขึ้นหมายถึงโฟตอนต่อวินาทีมากขึ้น แต่พลังงานต่อโฟตอนยังเท่าเดิม'],
+[2,A,'ฉายแสงความถี่ต่ำกว่าความถี่ขีดเริ่ม แต่เข้มมาก จะเกิดอะไรขึ้น (กรณีปกติแบบโฟตอนเดียว)',['ไม่มีโฟโตอิเล็กตรอนหลุดออกมา','หลุดออกมาหลังรอนานพอ','หลุดออกมาจำนวนมาก','หลุดออกมาด้วยความเร็วต่ำ'],'อิเล็กตรอนรับพลังงานจากโฟตอนทีละตัว ถ้า hf < W ก็ไม่พอให้หลุด'],
+[2,C,'แสงความยาวคลื่น 400 nm มีพลังงานโฟตอนประมาณเท่าใด (hc ≈ 1240 eV·nm)',['3.1 eV','0.32 eV','4.96 eV','1.6 eV'],'E = hc/λ = 1240/400 = 3.1 eV'],
+[2,C,'โฟโตอิเล็กตรอนมี Ek สูงสุด 1.5 eV ความต่างศักย์หยุดยั้งเท่ากับ',['1.5 V','3.0 V','0.75 V','2.4×10⁻¹⁹ V'],'eVs = Ek(max) จึงได้ Vs = 1.5 V'],
+[2,C,'โลหะมีฟังก์ชันงาน 3.3×10⁻¹⁹ J ความถี่ขีดเริ่มประมาณเท่าใด',['5.0×10¹⁴ Hz','2.0×10¹⁴ Hz','5.0×10¹⁵ Hz','2.2×10⁻⁵² Hz'],'f₀ = W/h = (3.3×10⁻¹⁹)/(6.63×10⁻³⁴) ≈ 5.0×10¹⁴ Hz'],
+[2,A,'กราฟ Ek สูงสุด (แกนตั้ง) กับความถี่แสง (แกนนอน) มีความชันเท่ากับ',['ค่าคงตัวของพลังค์ h','ฟังก์ชันงาน W','ความถี่ขีดเริ่ม f₀','ประจุอิเล็กตรอน e'],'Ek = hf − W เป็นสมการเส้นตรง ความชันคือ h'],
+[3,K,'ความสัมพันธ์เดอบรอยล์คือข้อใด',['λ = h/p','λ = p/h','λ = hp','λ = h/E²'],'อนุภาคที่มีโมเมนตัม p มีความยาวคลื่น λ = h/p'],
+[3,C,'อนุภาคมีโมเมนตัม 6.63×10⁻²⁴ kg·m/s ความยาวคลื่นเดอบรอยล์เท่ากับ',['1.0×10⁻¹⁰ m','1.0×10¹⁰ m','4.4×10⁻⁵⁷ m','1.0×10⁻⁵⁸ m'],'λ = h/p = (6.63×10⁻³⁴)/(6.63×10⁻²⁴) = 1.0×10⁻¹⁰ m'],
+[3,A,'ถ้าอิเล็กตรอนมีอัตราเร็วเพิ่มเป็นสองเท่า (ไม่คิดผลสัมพัทธภาพ) ความยาวคลื่นเดอบรอยล์จะ',['ลดเหลือครึ่งหนึ่ง','เพิ่มเป็นสองเท่า','ลดเหลือหนึ่งในสี่','เท่าเดิม'],'λ = h/(mv) แปรผกผันกับ v'],
+[3,A,'อิเล็กตรอนกับโปรตอนมีพลังงานจลน์เท่ากัน อนุภาคใดมีความยาวคลื่นมากกว่า',['อิเล็กตรอน','โปรตอน','เท่ากัน','โปรตอนไม่มีความยาวคลื่น'],'p = √(2mEk) มวลน้อยกว่าให้โมเมนตัมน้อยกว่า จึงมี λ มากกว่า'],
+[3,A,'เหตุใดจึงไม่สังเกตเห็นการแทรกสอดของลูกบอลที่ขว้างออกไป',['ความยาวคลื่นสั้นมากจนตรวจวัดไม่ได้','ลูกบอลไม่มีโมเมนตัม','ความสัมพันธ์ λ = h/p ใช้กับแสงเท่านั้น','ลูกบอลเคลื่อนที่ช้าจน λ เป็นศูนย์'],'p ของวัตถุใหญ่มีค่ามาก λ จึงเล็กระดับ 10⁻³⁴ m และยังถูกสิ่งแวดล้อมรบกวนตลอดเวลา'],
+[3,C,'เพิ่มความต่างศักย์เร่งอิเล็กตรอนเป็น 4 เท่า ความยาวคลื่นเดอบรอยล์จะเป็นกี่เท่าของเดิม',['½ เท่า','¼ เท่า','2 เท่า','4 เท่า'],'λ = h/√(2meV) แปรผกผันกับ √V'],
+[3,K,'การทดลองของเดวิสสันและเกอร์เมอร์สนับสนุนแนวคิดใด',['อิเล็กตรอนแสดงการเลี้ยวเบนแบบคลื่น','แสงเป็นอนุภาค','นิวเคลียสมีขนาดเล็ก','ประจุไฟฟ้ามีค่าเป็นขั้น'],'ลำอิเล็กตรอนเลี้ยวเบนจากผลึกนิกเกิล สอดคล้องกับ λ = h/p'],
+[3,A,'ยิงอิเล็กตรอนผ่านช่องคู่ทีละตัว เมื่อสะสมจำนวนมากจะเห็นอะไร',['จุดตกกระทบทีละจุดรวมกันเป็นริ้วแทรกสอด','สองแถบตรงตำแหน่งช่องเท่านั้น','แถบต่อเนื่องจาง ๆ ตั้งแต่อิเล็กตรอนตัวแรก','จุดกระจายสม่ำเสมอเสมอ'],'ตรวจพบทีละจุด (ลักษณะอนุภาค) แต่โอกาสพบในแต่ละตำแหน่งเป็นไปตามการแทรกสอด (ลักษณะคลื่น)'],
+[3,A,'ติดตั้งเครื่องตรวจว่าอิเล็กตรอนผ่านช่องใดได้อย่างสมบูรณ์ ผลคือ',['ริ้วแทรกสอดหายไป','ริ้วคมชัดขึ้น','อิเล็กตรอนกลายเป็นแสง','ความยาวคลื่นเป็นอนันต์'],'เมื่อมีข้อมูลเส้นทางบันทึกไว้ สองทางจะไม่แทรกสอดกัน ไม่จำเป็นต้องมีคนมองดู'],
+[4,A,'ข้อใดอธิบายทวิภาวะของคลื่นและอนุภาคได้ถูกต้องที่สุด',['สิ่งควอนตัมแสดงสมบัติคลื่นหรืออนุภาคตามลักษณะการทดลอง โดยไม่ได้แปลงร่างไปมา','แสงเป็นเม็ดกลมที่วิ่งส่ายเป็นรูปคลื่น','อิเล็กตรอนเปลี่ยนเป็นคลื่นน้ำเมื่อไม่มีใครมอง','แสงเป็นอนุภาคเสมอ คลื่นเป็นแค่ภาพลวงตา'],'โฟตอนและอิเล็กตรอนเป็นวัตถุควอนตัม คำว่า "คลื่น" และ "อนุภาค" เป็นแบบจำลองที่อธิบายพฤติกรรมคนละด้าน'],
+[4,K,'ในกลศาสตร์ควอนตัม "คลื่น" ของอิเล็กตรอนสัมพันธ์กับสิ่งใด',['โอกาสที่จะตรวจพบอิเล็กตรอน ณ ตำแหน่งต่าง ๆ','การสั่นของอากาศรอบอิเล็กตรอน','เส้นทางหยักที่อิเล็กตรอนวิ่งจริง','ประจุที่เพิ่มและลดเป็นจังหวะ'],'ขนาดกำลังสองของฟังก์ชันคลื่น |ψ|² บอกความหนาแน่นของความน่าจะเป็น'],
+[4,C,'โฟตอนความยาวคลื่น 620 nm มีพลังงานประมาณกี่อิเล็กตรอนโวลต์',['2.0 eV','0.50 eV','6.2 eV','1.24 eV'],'E = 1240/620 = 2.0 eV'],
+[4,C,'เลเซอร์กำลัง 6.63 mW ให้โฟตอนพลังงาน 3.315×10⁻¹⁹ J ปล่อยโฟตอนกี่ตัวต่อวินาที',['2.0×10¹⁶','2.0×10¹⁹','5.0×10¹⁶','2.2×10⁻²¹'],'n = P/E = (6.63×10⁻³)/(3.315×10⁻¹⁹) = 2.0×10¹⁶ ต่อวินาที'],
+[4,C,'โมเมนตัมของโฟตอนความยาวคลื่น 663 nm เท่ากับ',['1.0×10⁻²⁷ kg·m/s','1.0×10⁻²⁵ kg·m/s','4.4×10⁻⁴⁰ kg·m/s','ศูนย์ เพราะโฟตอนไม่มีมวล'],'โฟตอนไม่มีมวลนิ่งแต่มีโมเมนตัม p = h/λ = 1.0×10⁻²⁷ kg·m/s'],
+[4,A,'ในการเลี้ยวเบนอิเล็กตรอนผ่านแผ่นแกรไฟต์ เมื่อเพิ่มความต่างศักย์เร่ง วงแหวนบนฉากจะ',['เล็กลง','ใหญ่ขึ้น','เท่าเดิมแต่จางลง','กลายเป็นจุดเดียวทันที'],'V มากขึ้น โมเมนตัมมากขึ้น λ สั้นลง มุมเลี้ยวเบนจึงเล็กลง'],
+[4,A,'การทดลองคู่ใดแสดงสมบัติ "อนุภาคของแสง" และ "คลื่นของอิเล็กตรอน" ตามลำดับ',['โฟโตอิเล็กทริก และ การเลี้ยวเบนอิเล็กตรอน','ช่องคู่ของแสง และ โฟโตอิเล็กทริก','การเลี้ยวเบนอิเล็กตรอน และ ช่องคู่ของแสง','การหักเหของแสง และ การเบนของอิเล็กตรอนในสนามไฟฟ้า'],'โฟโตอิเล็กทริกอธิบายด้วยโฟตอน ส่วนการเลี้ยวเบนอิเล็กตรอนยืนยันคลื่นสสาร']
+];
+
+/* ---------- สถานะเกม ---------- */
+const STAGES=['WAVE WORLD','PARTICLE WORLD','QUANTUM LAB','FINAL QUANTUM'];
+let G=null,used=new Set();
+function newGame(hero){used=new Set();G={hero,hp:hero.hp,score:0,energy:0,combo:0,best:0,right:0,wrong:0,hints:hero.hints,stage:0,start:Date.now(),snap:0}}
+function screen(html){simLoop=null;clearInterval(bossTimer);app.innerHTML=html;scrollTo(0,0)}
+function on(sel,fn){app.querySelectorAll(sel).forEach(e=>e.onclick=ev=>{sfx.click();fn(e,ev)})}
+function hud(){return `<div class="hud"><div><b style="color:${G.hero.c}">${G.hero.name}</b> · HP <span id="hpT"></span><div class="bar"><i id="hpB"></i></div></div><div><button class="small" id="mute" aria-label="เสียง"></button> <button class="small" id="home" aria-label="หน้าแรก">⌂</button></div><div class="stats"><span>⭐ <b id="scT"></b></span><span>⚡ พลังงาน <b id="enT"></b></span><span>🔥 Combo <b id="cbT"></b></span></div></div>
+<div class="map">${STAGES.map((s,i)=>`<span class="${i<G.stage?'done':i===G.stage?'now':''}">${i+1}. ${s}</span>`).join('')}</div><div id="quitBox"></div>`}
+function muteBtn(){const b=$('#mute');if(!b)return;b.textContent=muted?'🔇':'🔊';b.onclick=()=>{muted=!muted;store.set('qs_mute',muted?'1':'0');muteBtn();sfx.click()}}
+function upd(){if(!$('#hpT'))return;$('#hpT').textContent=`${G.hp}/${G.hero.hp}`;$('#hpB').style.width=100*G.hp/G.hero.hp+'%';$('#scT').textContent=G.score;$('#enT').textContent=G.energy;$('#cbT').textContent='×'+G.combo}
+function game(html){screen(hud()+html);muteBtn();upd();on('#home',()=>{$('#quitBox').innerHTML='<div class="panel center">ออกจากภารกิจ? ความคืบหน้ารอบนี้จะหายไป<div class="row"><button id="qy">ออก</button><button id="qn">เล่นต่อ</button></div></div>';on('#qy',title);on('#qn',()=>$('#quitBox').innerHTML='')})}
+function add(pts){G.score+=Math.round(pts*G.hero.mult);upd()}
+
+/* ---------- หน้าแรก ---------- */
+function title(){
+  screen(`<div class="center" style="padding-top:8vh"><div class="tag">ฟิสิกส์ ม.6 · ทวิภาวะของคลื่นและอนุภาค</div><h1>QUANTUM<br>SHIFT</h1><p style="font-size:19px">ภารกิจพิชิตโลกควอนตัม</p></div>
+  <button class="big" id="start">▶ START GAME</button><button class="big" id="how">HOW TO PLAY</button><button class="big" id="know">KNOWLEDGE</button>
+  <p class="center dim">🏆 คะแนนสูงสุด: ${high()}</p><div class="center"><button class="small" id="mute"></button></div>`);
+  muteBtn();on('#start',story);on('#how',howto);on('#know',knowledge);
+}
+function howto(){
+  screen(`<div class="panel"><h2>HOW TO PLAY</h2><ul class="t">
+  <li>เลือกนักสำรวจ แล้วผ่าน 4 ด่านตามลำดับ</li>
+  <li>ด่าน 1–3: อ่านทฤษฎี → ทำภารกิจทดลองให้ครบ → ตอบคำถาม</li>
+  <li>ด่าน 4: ตอบถูกเพื่อโจมตีบอส มีเวลาจำกัดข้อละ 60 วินาที</li>
+  <li>ตอบผิดเสีย HP (ด่าน 1–3 เสีย 10, บอสเสีย 20) HP หมดต้องเริ่มด่านนั้นใหม่</li>
+  <li>ตอบถูกต่อเนื่องได้ Combo คะแนนคูณเพิ่มสูงสุด ×3</li>
+  <li>ปุ่ม 50:50 ตัดตัวเลือกผิดออก 2 ข้อ (ใช้ได้จำกัด)</li>
+  <li>บนคอมพิวเตอร์กดเลข 1–4 เพื่อตอบได้</li></ul></div><button class="big" id="back">◀ กลับ</button>`);
+  on('#back',title);
+}
+const WAVE_SVG=`<svg viewBox="0 0 320 90" style="width:100%" aria-label="ภาพคลื่น"><path d="M10 45 Q35 0 60 45 T110 45 T160 45 T210 45 T260 45 T310 45" fill="none" stroke="#38e8ff" stroke-width="3"/><path d="M35 14 H135" stroke="#ffd45e" stroke-width="2"/><path d="M35 8v12M135 8v12" stroke="#ffd45e"/><text x="85" y="88" fill="#ecebff" text-anchor="middle" font-size="13">ระยะหนึ่งลูกคลื่น = λ</text></svg>`;
+const PHOTO_SVG=`<svg viewBox="0 0 320 100" style="width:100%" aria-label="โฟตอนทำให้อิเล็กตรอนหลุด"><rect x="10" y="75" width="300" height="18" fill="#667"/><path d="M40 10 q10 -5 14 7 t14 7 t14 7 t14 7 t14 7 L130 72" fill="none" stroke="#b56bff" stroke-width="3"/><text x="40" y="55" fill="#b56bff" font-size="13">โฟตอน hf</text><path d="M135 70 L230 18" stroke="#4dffa6" stroke-dasharray="5"/><circle cx="232" cy="17" r="8" fill="#4dffa6"/><text x="248" y="22" fill="#4dffa6" font-size="13">e⁻</text></svg>`;
+const DB_SVG=`<svg viewBox="0 0 320 90" style="width:100%" aria-label="คลื่นสสาร"><circle cx="35" cy="45" r="11" fill="#4dffa6"/><text x="35" y="75" fill="#ecebff" text-anchor="middle" font-size="12">โมเมนตัม p</text><path d="M55 45h50" stroke="#ecebff"/><path d="M110 45 l-9 -5 v10z" fill="#ecebff"/><path d="M130 45 Q140 40 150 45 T170 45 Q180 20 190 45 T210 45 Q220 5 230 45 T250 45 Q260 20 270 45 T290 45 T310 45" fill="none" stroke="#ff4fd8" stroke-width="2.5"/><text x="225" y="84" fill="#ecebff" text-anchor="middle" font-size="12">คลื่นความน่าจะเป็น (ภาพเชิงแนวคิด)</text></svg>`;
+const THEORY=[
+ {t:'สมบัติของคลื่น',svg:WAVE_SVG,f:['v = fλ','Δy = λL/d'],p:['คลื่นมีความถี่ f ความยาวคลื่น λ และอัตราเร็ว v','เมื่อคลื่นจากสองช่องพบกัน ผลต่างทางเดิน nλ ให้แถบสว่าง และ (n+½)λ ให้แถบมืด','Δy คือระยะระหว่างแถบสว่างติดกัน ใช้ได้เมื่อ L มากกว่า d มาก']},
+ {t:'โฟตอนและสมบัติของอนุภาค',svg:PHOTO_SVG,f:['E = hf = hc/λ','Ek(max) = hf − W','eVs = Ek(max)'],p:['แสงรับส่งพลังงานเป็นก้อนเรียกว่าโฟตอน (h = 6.63×10⁻³⁴ J·s)','อิเล็กตรอนจะหลุดจากโลหะเมื่อ hf ≥ W (ฟังก์ชันงาน) ความถี่ต่ำสุดคือ f₀ = W/h','ความเข้มแสงกำหนดจำนวนโฟตอนต่อวินาที ส่วนความถี่กำหนดพลังงานต่อโฟตอน']},
+ {t:'คลื่นสสารของเดอบรอยล์',svg:DB_SVG,f:['λ = h/p = h/(mv)','อิเล็กตรอนเร่งด้วย V: λ = h/√(2meV)'],p:['สสารที่มีโมเมนตัมก็แสดงสมบัติคลื่นได้ (สูตรด้านบนใช้เมื่ออัตราเร็วน้อยกว่าแสงมาก)','อิเล็กตรอนเลี้ยวเบนและแทรกสอดได้ แต่ตรวจพบทีละจุด','การรู้ข้อมูลว่าผ่านช่องใดทำให้ริ้วแทรกสอดหายไป']},
+ {t:'ทวิภาวะของคลื่นและอนุภาค',svg:'',f:['E = hf','p = h/λ'],p:['โฟตอนและอิเล็กตรอนเป็นวัตถุควอนตัม มีทั้งสมบัติคลื่นและอนุภาค','ไม่ได้ "แปลงร่าง" สลับเป็นคลื่นน้ำหรือลูกกระสุนแบบวัตถุในชีวิตประจำวัน','คลื่นในที่นี้บอกโอกาสตรวจพบ ส่วนการตรวจพบเกิดเป็นหน่วย ๆ']}];
+const theoryHTML=i=>{const x=THEORY[i];return `<h2>${x.t}</h2>${x.svg}${x.f.map(f=>`<div class="formula">${f}</div>`).join('')}<ul class="t">${x.p.map(p=>`<li>${p}</li>`).join('')}</ul>`};
+function knowledge(){
+  screen(`<h2 class="center">KNOWLEDGE</h2>${[0,1,2,3].map(i=>`<div class="panel">${theoryHTML(i)}</div>`).join('')}<button class="big" id="back">◀ กลับ</button>`);on('#back',title);
+}
+function story(){
+  screen(`<div class="panel"><h2>สัญญาณฉุกเฉิน</h2><p>ห้องทดลองของคุณเกิดรอยแยกมิติ! คุณหลุดเข้าสู่จักรวาลแห่งคลื่นและอนุภาค ซึ่งกำลังล่มสลายเพราะ <b style="color:var(--red)">แกนดีโคฮีเรนซ์</b></p><p>รวบรวมพลังงานควอนตัมจาก 3 โลก แล้วเผชิญหน้ากับมันก่อนจะสายเกินไป</p></div>
+  <h2 class="center">เลือกนักสำรวจ</h2><div class="cards">${HEROES.map(x=>`<button class="card" data-id="${x.id}">${avatar(x.c)}<div><b style="color:${x.c}">${x.name}</b><br>${x.role}<br><span class="dim">${x.desc}</span></div></button>`).join('')}</div><button class="big" id="back">◀ กลับ</button>`);
+  on('.card',e=>{newGame(HEROES.find(x=>x.id===e.dataset.id));brief()});on('#back',title);
+}
+function brief(){
+  G.snap=G.energy;
+  game(`<div class="panel"><span class="tag">ด่านที่ ${G.stage+1} · ${STAGES[G.stage]}</span>${theoryHTML(G.stage)}</div><button class="big" id="go">เริ่มภารกิจ ▶</button>`);
+  on('#go',[stage1,stage2,stage3,bossStage][G.stage]);
+}
+
+/* ---------- ภารกิจ ---------- */
+let M=[];
+function missions(list){M=list.map(t=>({t,done:false}));return `<div class="panel"><h3>ภารกิจ</h3><ul class="mission" id="ml"></ul><button class="big" id="next" disabled>ทำภารกิจให้ครบก่อน</button></div>`}
+function drawM(){$('#ml').innerHTML=M.map(m=>`<li class="${m.done?'done':''}">${m.done?'✔':'○'} ${m.t}</li>`).join('');if(M.every(m=>m.done)){const n=$('#next');n.disabled=false;n.textContent='ไปตอบคำถาม ▶'}}
+function done(i){if(M[i].done)return;M[i].done=true;G.energy+=15;add(150);drawM();sfx.mission();burst(W/2,H*.7,40);toast('ภารกิจสำเร็จ! +พลังงานควอนตัม')}
+function slider(id,label,min,max,step,val){return `<label for="${id}">${label}: <b id="${id}V"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">`}
+function wlRGB(l){let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;return [r*255|0,g*255|0,b*255|0]}
+const sinc2=x=>x===0?1:(Math.sin(x)/x)**2;
+/* ความเข้มบนฉาก (y หน่วย m) */
+function intensity(y,lam,d,L,mode){const env=sinc2(Math.PI*(d/4)*y/(lam*L));return mode==='two'?env*Math.cos(Math.PI*d*y/(lam*L))**2:env}
+function sample(fn){for(let i=0;i<200;i++){const u=Math.random();if(Math.random()<fn(u))return u}return .5}
+
+/* ด่าน 1 */
+function stage1(){
+  game(`<div class="panel"><h2>ห้องทดลองช่องคู่</h2><canvas class="sim" id="cv" width="640" height="360"></canvas><p class="dim">ซ้าย: แบบจำลองคลื่นจากช่อง (ไม่ตามสเกลจริง) · ขวา: ฉากรับภาพ กว้าง 40 mm</p>
+  ${slider('lam','ความยาวคลื่น λ',400,700,10,500)}${slider('d','ระยะระหว่างช่อง d',0.1,0.5,0.05,0.25)}${slider('L','ระยะถึงฉาก L',0.5,3,0.1,1)}
+  <div class="read" id="rd"></div><div class="row"><button id="slit">ปิดช่องล่าง</button><button id="photon">โหมดยิงโฟตอนทีละตัว</button><button id="clr">ล้างฉาก</button></div></div>
+  ${missions(['ปรับให้ระยะแถบสว่าง Δy = 6.0 mm','ปิดหนึ่งช่องแล้วสังเกตว่าริ้วหายไป','เปิดสองช่อง ยิงโฟตอนทีละตัวให้ครบ 400 ตัว'])}`);
+  drawM();
+  const cv=$('#cv'),x=cv.getContext('2d'),off=document.createElement('canvas');off.width=120;off.height=90;const ox=off.getContext('2d'),img=ox.createImageData(120,90);
+  let lam=500,d=.25,L=1,mode='two',photons=false,hits=[];
+  const read=()=>{lam=+$('#lam').value;d=+$('#d').value;L=+$('#L').value;$('#lamV').textContent=lam+' nm (f = '+(3e8/(lam*1e-9)/1e14).toFixed(2)+'×10¹⁴ Hz)';$('#dV').textContent=d.toFixed(2)+' mm';$('#LV').textContent=L.toFixed(1)+' m';const dy=lam*1e-9*L/(d*1e-3)*1000;$('#rd').textContent=mode==='two'?`Δy = λL/d = ${dy.toFixed(2)} mm`:'ช่องเดียว: ไม่มีริ้วแทรกสอดแบบช่องคู่';hits=[];if(mode==='two'&&Math.abs(dy-6)<.11)done(0)};
+  ['lam','d','L'].forEach(i=>$('#'+i).oninput=read);read();
+  on('#slit',b=>{mode=mode==='two'?'one':'two';b.textContent=mode==='two'?'ปิดช่องล่าง':'เปิดสองช่อง';b.classList.toggle('on',mode==='one');read();if(mode==='one')done(1)});
+  on('#photon',b=>{photons=!photons;hits=[];b.classList.toggle('on',photons);b.textContent=photons?'กลับโหมดแสงต่อเนื่อง':'โหมดยิงโฟตอนทีละตัว'});
+  on('#clr',()=>hits=[]);
+  simLoop=t=>{
+    const [r,g,b]=wlRGB(lam),k=2*Math.PI/(lam/500*8),sep=d*60,s1=45-sep/2,s2=45+sep/2;
+    for(let py=0;py<90;py++)for(let px=0;px<120;px++){
+      const a=Math.hypot(px,py-s1),c=Math.hypot(px,py-s2);
+      let v=Math.cos(k*a-t*.008);if(mode==='two')v=(v+Math.cos(k*c-t*.008))/2;
+      const q=Math.max(0,v),i=(py*120+px)*4;img.data[i]=r*q;img.data[i+1]=g*q;img.data[i+2]=b*q+25;img.data[i+3]=255}
+    ox.putImageData(img,0,0);x.clearRect(0,0,640,360);x.drawImage(off,60,0,380,360);
+    x.fillStyle='#445';x.fillRect(52,0,8,360);x.fillStyle='#fff';x.fillRect(52,s1*4-4,8,8);if(mode==='two')x.fillRect(52,s2*4-4,8,8);
+    x.fillStyle='#02020a';x.fillRect(440,0,200,360);x.fillStyle='#ecebff';x.font='22px sans-serif';x.fillText('โฟตอน: '+hits.length,photons?455:-999,28);
+    const I=u=>intensity((u-.5)*.04,lam*1e-9,d*1e-3,L,mode);
+    if(photons){
+      if(hits.length<2500)for(let n=0;n<4;n++)hits.push([sample(I),Math.random()]);
+      x.fillStyle=`rgb(${r},${g},${b})`;for(const [u,v] of hits)x.fillRect(445+v*185,u*360,2,2);
+            if(mode==='two'&&hits.length>=400)done(2);
+    }else{
+      for(let py=0;py<360;py+=2){const q=I(py/360);x.fillStyle=`rgba(${r},${g},${b},${q})`;x.fillRect(445,py,80,2)}
+      x.strokeStyle='#38e8ff';x.beginPath();for(let py=0;py<360;py+=2){const X=535+I(py/360)*95;py?x.lineTo(X,py):x.moveTo(X,py)}x.stroke();
+    }
+  };
+  on('#next',puzzle);
+}
+function puzzle(){
+  const P=[
+   {q:'ประตูความถี่: คลื่นแสงมี f = 6.0×10¹⁴ Hz หมุนรหัส λ ให้ถูกต้อง (c = 3×10⁸ m/s)',min:300,max:800,step:10,ans:500,u:'nm',e:'λ = c/f = (3×10⁸)/(6×10¹⁴) = 500 nm'},
+   {q:'ประตูแทรกสอด: ใช้แสง 600 nm จุด P อยู่บนแถบมืดแถบที่สองนับจากกลาง ผลต่างทางเดินเป็นกี่ nm',min:0,max:1800,step:100,ans:900,u:'nm',e:'แถบมืดแถบที่สองมีผลต่างทางเดิน 1.5λ = 900 nm'},
+   {q:'ประตูฉากรับ: λ = 400 nm, d = 0.20 mm, L = 2.0 m ระยะแถบสว่างติดกันเป็นกี่ mm',min:0,max:10,step:.5,ans:4,u:'mm',e:'Δy = λL/d = (400×10⁻⁹)(2)/(0.2×10⁻³) = 4 mm'}];
+  let n=0;
+  const show=()=>{const p=P[n];game(`<div class="panel"><h2>🔐 ปริศนารหัสคลื่น ${n+1}/3</h2><p>${p.q}</p>${slider('code','รหัส',p.min,p.max,p.step,p.min)}<button class="big" id="try">ปลดล็อก</button><div id="res"></div></div>`);
+    const s=$('#code'),up=()=>$('#codeV').textContent=s.value+' '+p.u;s.oninput=up;up();
+    on('#try',b=>{if(+s.value===p.ans){b.disabled=true;s.disabled=true;sfx.mission();G.energy+=10;add(150);burst();$('#res').innerHTML=`<div class="explain" style="border-color:var(--green)">✔ ประตูเปิดแล้ว! ${p.e}</div><button class="big" id="nx">ต่อไป ▶</button>`;on('#nx',()=>{n++;n<P.length?show():quiz()})}
+      else{sfx.no();$('#res').innerHTML=`<p style="color:var(--red)" class="center">รหัสยังไม่ถูก ค่าที่ถูก${+s.value<p.ans?'มากกว่า':'น้อยกว่า'}นี้ ลองคำนวณอีกครั้ง</p>`}})};
+  show();
+}
+
+/* ด่าน 2 */
+function stage2(){
+  game(`<div class="panel"><h2>ปรากฏการณ์โฟโตอิเล็กทริก</h2><canvas class="sim" id="cv" width="640" height="300"></canvas>
+  <div class="row" id="metals"><button data-w="2.3" class="on">โซเดียม W=2.3 eV</button><button data-w="2.1">ซีเซียม 2.1</button><button data-w="4.3">สังกะสี 4.3</button></div>
+  ${slider('f','ความถี่แสง f',3,15,0.1,4)}${slider('I','ความเข้มแสง',0,100,5,50)}<div class="read" id="rd"></div></div>
+  ${missions(['โซเดียม: ความเข้ม ≥ 80% แต่ไม่มีอิเล็กตรอนหลุด','เพิ่มความถี่จนอิเล็กตรอนหลุดออกมา','โซเดียม: ทำให้ Ek(max) ≈ 1.0 eV (±0.05)','คงความถี่ที่ทำให้หลุด แล้วเปลี่ยนความเข้มอย่างน้อย 40%'])}`);
+  drawM();
+  const cv=$('#cv'),x=cv.getContext('2d');let Wf=2.3,f=4,I=50,ph=[],el=[],acc=0,ref=null,touched=false;
+  const read=()=>{f=+$('#f').value;I=+$('#I').value;const E=hEV*f*1e14,Ek=E-Wf,emit=Ek>0&&I>0;
+    $('#fV').textContent=f.toFixed(1)+'×10¹⁴ Hz';$('#IV').textContent=I+'%';
+    $('#rd').innerHTML=`E = hf = ${E.toFixed(2)} eV = ${(h*f*1e14/1e-19).toFixed(2)}×10⁻¹⁹ J<br>ความถี่ขีดเริ่ม f₀ = ${(Wf/hEV/1e14).toFixed(2)}×10¹⁴ Hz<br>Ek(max) = ${Ek>0?Ek.toFixed(2)+' eV · Vs = '+Ek.toFixed(2)+' V':'— (hf < W)'}<br>กระแสโฟโตอิเล็กตรอน (หน่วยสัมพัทธ์) = ${emit?I:0}`;
+    el=el.filter(()=>emit);
+    if(!touched)return;
+    if(Wf===2.3&&I>=80&&Ek<0)done(0);
+    if(emit){done(1);if(Wf===2.3&&Math.abs(Ek-1)<=.051)done(2);
+      if(!ref||ref.f!==f||ref.w!==Wf)ref={f,w:Wf,I};else if(Math.abs(I-ref.I)>=40)done(3)}else ref=null};
+  $('#f').oninput=$('#I').oninput=()=>{touched=true;read()};read();
+  on('#metals button',b=>{Wf=+b.dataset.w;app.querySelectorAll('#metals button').forEach(e=>e.classList.toggle('on',e===b));touched=true;ph=[];el=[];read()});
+  simLoop=()=>{
+    x.fillStyle='#02020a';x.fillRect(0,0,640,300);
+    x.fillStyle='#8a8fb0';x.fillRect(90,240,460,26);x.fillStyle='#000';x.font='24px sans-serif';x.fillText('แผ่นโลหะ',275,261);
+    const lam=3e8/(f*1e14)*1e9,col=lam<380?'#c59bff':lam>700?'#a33':`rgb(${wlRGB(lam)})`;
+    x.fillStyle=col;x.fillText(lam<380?'รังสีอัลตราไวโอเลต':lam>700?'อินฟราเรด':'แสงที่ตามองเห็น',10,30);
+    acc+=I/180;while(acc>=1){acc--;const tx=rnd(180,530);ph.push({x:tx-150,y:-10,vx:3.6,vy:6})}
+    for(const p of ph){p.x+=p.vx;p.y+=p.vy;x.beginPath();x.arc(p.x,p.y,5,0,7);x.fill();x.strokeStyle=col;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-11,p.y-18);x.stroke();
+      if(p.y>=236){const Ek=hEV*f*1e14-Wf;if(Ek>0){const v=2+Math.sqrt(Ek)*3*rnd(.6,1);el.push({x:p.x,y:236,vx:rnd(-.4,.6)*v,vy:-v})}p.dead=1}}
+    ph=ph.filter(p=>!p.dead);
+    x.fillStyle='#4dffa6';for(const e of el){e.x+=e.vx;e.y+=e.vy;x.beginPath();x.arc(e.x,e.y,4,0,7);x.fill()}
+    el=el.filter(e=>e.y>-10);
+  };
+  on('#next',()=>quiz());
+}
+
+/* ด่าน 3 */
+function stage3(){
+  game(`<div class="row"><button id="t1" class="on">① คลื่นสสาร</button><button id="t2">② ตรวจเส้นทาง</button></div>
+  <div class="panel" id="p1"><h2>เลี้ยวเบนอิเล็กตรอน</h2><canvas class="sim" id="c1" width="640" height="300"></canvas><p class="dim">วงแหวนจากผลึกแกรไฟต์ ฉากห่าง 13.5 cm</p>${slider('V','ความต่างศักย์เร่ง',50,5000,10,500)}<div class="read" id="r1"></div>
+  <h3>เครื่องคำนวณ λ = h/p</h3><div class="row" id="objs"><button data-m="9.11e-31" class="on">อิเล็กตรอน</button><button data-m="1.673e-27">โปรตอน</button><button data-m="1e-15">ฝุ่น 10⁻¹⁵ kg</button><button data-m="0.15">ลูกบอล 0.15 kg</button></div>${slider('v','อัตราเร็ว v (สเกลลอการิทึม)',0,7,0.1,6)}<div class="read" id="r2"></div></div>
+  <div class="panel" id="p2" hidden><h2>ช่องคู่ของอิเล็กตรอน</h2><canvas class="sim" id="c2" width="640" height="300"></canvas><div class="row"><button id="det">เครื่องตรวจเส้นทาง: ปิด</button><button id="clr">ล้างฉาก</button></div><p class="dim">อิเล็กตรอนมาถึงฉากทีละตัว จำลองกรณีเครื่องตรวจแยกเส้นทางได้สมบูรณ์</p></div>
+  ${missions(['① ปรับ V ให้อิเล็กตรอนมี λ ≈ 0.100 nm (±0.004)','① เพิ่ม V เป็นอย่างน้อย 2,000 V แล้วสังเกตวงแหวน','① คำนวณ λ ของลูกบอล แล้วเทียบกับอิเล็กตรอน','② ปิดเครื่องตรวจ สะสมอิเล็กตรอน 400 ตัว','② เปิดเครื่องตรวจ สะสมอิเล็กตรอน 400 ตัว'])}`);
+  drawM();
+  let V=500,m=9.11e-31,det=false,hits=[],tab=1,dots=[];
+  const c1=$('#c1').getContext('2d'),c2=$('#c2').getContext('2d');
+  const lamE=()=>1.226/Math.sqrt(V);
+  const read=touched=>{V=+$('#V').value;const l=lamE();$('#VV').textContent=V+' V';$('#r1').textContent=`λ = h/√(2meV) = ${l.toFixed(4)} nm`;dots=[];
+    const v=10**+$('#v').value,p=m*v;$('#vV').textContent=v.toExponential(2)+' m/s';$('#r2').textContent=`p = mv = ${p.toExponential(2)} kg·m/s | λ = h/p = ${(h/p).toExponential(2)} m`;
+    if(touched){if(Math.abs(l-.1)<=.004)done(0);if(V>=2000)done(1)}};
+  $('#V').oninput=()=>read(true);$('#v').oninput=()=>read(false);read(false);
+  on('#objs button',b=>{m=+b.dataset.m;app.querySelectorAll('#objs button').forEach(e=>e.classList.toggle('on',e===b));if(m===.15)$('#v').value=1.5;read(false);if(m===.15)done(2)});
+  const setTab=n=>{tab=n;$('#p1').hidden=n!==1;$('#p2').hidden=n!==2;$('#t1').classList.toggle('on',n===1);$('#t2').classList.toggle('on',n===2)};
+  on('#t1',()=>setTab(1));on('#t2',()=>setTab(2));
+  on('#det',b=>{det=!det;hits=[];b.textContent='เครื่องตรวจเส้นทาง: '+(det?'เปิด':'ปิด');b.classList.toggle('on',det)});
+  on('#clr',()=>hits=[]);
+  simLoop=()=>{
+    if(tab===1){
+      c1.fillStyle='rgba(2,10,8,.25)';c1.fillRect(0,0,640,300);
+      const radii=[.213,.123].map(dn=>13.5*Math.tan(2*Math.asin(lamE()/(2*dn)))); /* cm */
+      for(let n=0;n<160;n++){const k=Math.random(),r=k<.15?Math.abs(rnd(-.15,.15)):radii[k<.65?0:1]+rnd(-.06,.06),a=rnd(0,7);dots.push([320+Math.cos(a)*r*22,150+Math.sin(a)*r*22])}
+      if(dots.length>2400)dots.splice(0,160);
+      c1.fillStyle='#4dffa6';for(const [a,b] of dots)c1.fillRect(a,b,2,2);
+    }else{
+      c2.fillStyle='#02020a';c2.fillRect(0,0,640,300);
+      if(hits.length<2000)for(let n=0;n<3;n++){
+        const u=sample(u=>{const s=(u-.5)*10;if(!det)return sinc2(s*.7)*Math.cos(s*2.6)**2;return sinc2(s*.7)});
+        hits.push([u,Math.random()])}
+      c2.fillStyle='#4dffa6';const bins=Array(80).fill(0);for(const [u,v] of hits){c2.fillRect(u*640,v*190,2,2);bins[Math.min(79,u*80|0)]++}
+      const mx=Math.max(10,...bins);c2.fillStyle='#b56bff';bins.forEach((n,i)=>c2.fillRect(i*8,300-n/mx*90,6,n/mx*90));
+      c2.fillStyle='#fff';c2.font='24px sans-serif';c2.fillText(`อิเล็กตรอน: ${hits.length}`,10,30);
+      if(hits.length>=400)done(det?4:3);
+    }
+  };
+  on('#next',()=>quiz());
+}
+
+/* ---------- ระบบคำถาม ---------- */
+function pick(stage,n){let pool=shuffle(QB.map((q,i)=>i).filter(i=>(!stage||QB[i][0]===stage)&&!used.has(i)));
+  if(pool.length<n)pool=pool.concat(shuffle(QB.map((q,i)=>i).filter(i=>(!stage||QB[i][0]===stage)&&!pool.includes(i))));
+  return pool.slice(0,n)}
+let keyAns=null;
+addEventListener('keydown',e=>{if(keyAns&&'1234'.includes(e.key))keyAns(+e.key-1)});
+function ask(qi,box,penalty,after){
+  used.add(qi);
+  const [,type,q,opts,why]=QB[qi],order=shuffle([0,1,2,3]);let answered=false;
+  box.innerHTML=`<span class="tag">${type}</span><p style="font-size:18px;margin:8px 0">${q}</p>${order.map((o,i)=>`<button class="opt" data-o="${o}">${i+1}. ${opts[o]}</button>`).join('')}<div class="row"><button class="small" id="hint">ตัวช่วย 50:50 (${G.hints})</button></div><div id="fb" aria-live="polite"></div>`;
+  const btns=[...box.querySelectorAll('.opt')],hint=box.querySelector('#hint');
+  if(!G.hints)hint.disabled=true;
+  hint.onclick=()=>{sfx.click();G.hints--;hint.disabled=true;hint.textContent=`ตัวช่วย 50:50 (${G.hints})`;shuffle(btns.filter(b=>b.dataset.o!=='0')).slice(0,2).forEach(b=>b.disabled=true)};
+  const answer=b=>{
+    if(answered||!box.isConnected)return;answered=true;keyAns=null;hint.disabled=true;
+    const ok=!!b&&b.dataset.o==='0';
+    btns.forEach(e=>{e.disabled=true;if(e.dataset.o==='0')e.classList.add('ok')});
+    let msg,mult=1;
+    if(ok){G.right++;G.combo++;G.best=Math.max(G.best,G.combo);mult=Math.min(3,1+(G.combo-1)*.25);const pts=Math.round(100*mult*G.hero.mult);G.score+=pts;G.energy+=10;msg=`✔ ถูกต้อง! +${pts} คะแนน${G.combo>1?` · Combo ×${G.combo}`:''}`;sfx.ok();const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top,40)}
+    else{G.wrong++;G.combo=0;G.hp=Math.max(0,G.hp-penalty);if(b)b.classList.add('no');msg=`✘ ${b?'ยังไม่ถูก':'หมดเวลา'} · เสีย ${penalty} HP`;sfx.no();box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+    upd();
+    box.querySelector('#fb').innerHTML=`<div class="explain" style="border-color:var(--${ok?'green':'red'})"><b>${msg}</b><br><b>เฉลย:</b> ${opts[0]}<br><b>เหตุผล:</b> ${why}</div><button class="big" id="nq">ต่อไป ▶</button>`;
+    const nq=box.querySelector('#nq');nq.onclick=()=>{sfx.click();after.next()};
+    after.answered(ok,mult);
+  };
+  btns.forEach(b=>b.onclick=()=>answer(b));
+  keyAns=i=>{if(btns[i]&&!btns[i].disabled)answer(btns[i])};
+  return ()=>answer(null);
+}
+function quiz(){
+  const list=pick(G.stage+1,4);let n=0;
+  const show=()=>{game(`<div class="panel"><h2>ด่าน ${G.stage+1}: คำถาม ${n+1}/${list.length}</h2><div id="qbox"></div></div>`);
+    ask(list[n],$('#qbox'),10,{answered(){},next(){if(G.hp<=0)return gameOver();n++;n<list.length?show():clear()}})};
+  show();
+}
+function clear(){
+  G.stage++;G.energy+=30;add(300);G.hp=Math.min(G.hero.hp,G.hp+25);sfx.win();
+  game(`<div class="panel center"><h2>✨ ผ่าน ${STAGES[G.stage-1]}</h2><p>ได้รับแกนพลังงานควอนตัม +30 · โบนัส 300 คะแนน · ฟื้น HP 25</p><p class="formula">⚡ ${G.energy}</p></div><button class="big" id="go">ด่านต่อไป ▶</button>`);
+  burst(W/2,H/3,120);on('#go',brief);
+}
+function gameOver(){
+  keyAns=null;
+  game(`<div class="panel center"><h2 style="color:var(--red)">พลังชีวิตหมด!</h2><p>ทบทวนเฉลยแล้วลองใหม่ได้ (คะแนนลด 20%)</p></div><button class="big" id="re">↻ เริ่มด่านนี้ใหม่</button><button class="big" id="end">ดูสรุปผล</button>`);
+  on('#re',()=>{G.hp=G.hero.hp;G.score=Math.round(G.score*.8);G.combo=0;G.hints=G.hero.hints;G.energy=G.snap;brief()});on('#end',()=>result(false));
+}
+
+/* ---------- บอส ---------- */
+const BOSS=`<svg id="boss" viewBox="0 0 200 200" aria-label="บอสแกนดีโคฮีเรนซ์"><g class="spin" fill="none"><ellipse cx="100" cy="100" rx="95" ry="32" stroke="#ff4fd8" stroke-width="3"/><ellipse cx="100" cy="100" rx="95" ry="32" stroke="#38e8ff" stroke-width="3" transform="rotate(60 100 100)"/><ellipse cx="100" cy="100" rx="95" ry="32" stroke="#b56bff" stroke-width="3" transform="rotate(120 100 100)"/></g><polygon points="100,38 122,70 160,78 138,108 148,150 100,136 52,150 62,108 40,78 78,70" fill="#2a0c48" stroke="#ff5470" stroke-width="3"/><path d="M70 88l24 8-20 8zM130 88l-24 8 20 8z" fill="#ffd45e"/><path d="M76 122l10-7 8 9 8-9 8 9 8-9 8 7" stroke="#ff5470" stroke-width="3" fill="none"/></svg>`;
+function bossStage(){
+  let bhp=100,queue=pick(4,8);queue=queue.concat(pick(0,QB.length).filter(i=>!queue.includes(i)));let n=0;
+  const show=()=>{
+    if(n>=queue.length){queue=shuffle(queue);n=0}
+    game(`<div class="panel center">${BOSS}<b>แกนดีโคฮีเรนซ์</b> · HP <span id="bt">${bhp}</span><div class="bar boss"><i id="bb" style="width:${bhp}%"></i></div></div><div class="panel"><div class="row">⏱ <b id="tm">60</b> วินาที</div><div id="qbox"></div></div>`);
+    let left=60;
+    const timeout=ask(queue[n],$('#qbox'),20,{
+      answered(ok,mult){clearInterval(bossTimer);
+        if(ok){const dmg=Math.round(14+(mult-1)*6);bhp=Math.max(0,bhp-dmg);$('#bt').textContent=bhp;$('#bb').style.width=bhp+'%';const b=$('#boss');b.classList.add('hit');sfx.hit();const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,90);toast(`โจมตี! บอสเสีย ${dmg} HP`)}
+        else toast('บอสสวนกลับ!')},
+      next(){if(G.hp<=0)return gameOver();if(bhp<=0){G.stage=4;add(1000+G.hp*5);return result(true)}n++;show()}});
+    bossTimer=setInterval(()=>{left--;const e=$('#tm');if(e)e.textContent=left;if(left<=10)tone(880,.05,'square',.03);if(left<=0){clearInterval(bossTimer);timeout()}},1000);
+  };
+  show();
+}
+
+/* ---------- สรุปผล ---------- */
+function result(win){
+  keyAns=null;
+  const sec=Math.round((Date.now()-G.start)/1000),total=G.right+G.wrong,acc=total?Math.round(G.right/total*100):0;
+  const level=!win?'ผู้ฝึกหัดควอนตัม (ยังไม่ผ่านภารกิจ)':acc>=90?'ระดับ S · ยอดเยี่ยมมาก':acc>=75?'ระดับ A · ดีมาก':acc>=60?'ระดับ B · ดี':'ระดับ C · ผ่าน ควรทบทวน';
+  const prev=high(),rec=G.score>prev;if(rec)store.set('qs_high',G.score);
+  screen(`<div class="panel center">${win?'<div style="font-size:64px">🏆</div><div class="badge">QUANTUM MASTER</div><p>จักรวาลรอดพ้นจากการล่มสลายแล้ว!</p>':'<h2>สรุปภารกิจ</h2>'}${avatar(G.hero.c).replace('<svg','<svg style="width:90px;height:100px"')}<p><b>${level}</b></p></div>
+  <div class="panel"><table><tr><td>คะแนนรวม</td><td>${G.score}</td></tr><tr><td>ตอบถูก</td><td>${G.right} ข้อ</td></tr><tr><td>ตอบผิด</td><td>${G.wrong} ข้อ</td></tr><tr><td>ความแม่นยำ</td><td>${acc}%</td></tr><tr><td>Combo สูงสุด</td><td>×${G.best}</td></tr><tr><td>พลังงานควอนตัม</td><td>${G.energy}</td></tr><tr><td>เวลาที่ใช้</td><td>${sec/60|0} นาที ${sec%60} วินาที</td></tr><tr><td>คะแนนสูงสุด</td><td>${Math.max(prev,G.score)}${rec?' 🎉 ใหม่':''}</td></tr></table></div>
+  <button class="big" id="again">↻ เล่นอีกครั้ง</button><button class="big" id="menu">⌂ หน้าแรก</button>`);
+  on('#again',story);on('#menu',title);
+  if(win){sfx.win();let k=0;const iv=setInterval(()=>{burst(rnd(0,W),rnd(0,H/2),60);if(++k>6)clearInterval(iv)},400)}
+}
+title();
+</script>
+</body>
+</html>
